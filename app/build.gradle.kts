@@ -11,7 +11,7 @@ android {
 
     defaultConfig {
         applicationId = "ee.ut.udukaart"
-        minSdk = 29          // Android 10 ja uuem
+        minSdk = 29        // Android 10 ja uuem
         targetSdk = 36
         versionCode = 1
         versionName = "0.1"
@@ -43,4 +43,5 @@ dependencies {
     // Eelvaate RENDERDAJA. Ainult silumisehitusse: väljalaskes teda vaja ei ole
     // ja ta suurendaks APK-d asjata.
     debugImplementation(libs.androidx.ui.tooling)
+    implementation(libs.androidx.datastore.preferences)
 }

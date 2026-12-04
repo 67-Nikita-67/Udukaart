@@ -3,4 +3,8 @@
     <!-- Kvalifikaator `-et` valitakse süsteemi keele järgi automaatselt -->
     <string name="app_name">Udukaart</string>
     <string name="discovered">Avastatud: %1$.1f%%</string>
+    <string name="discovery_enabled">Avastamine</string>
+    <string name="min_accuracy">GPS-i täpsus: %1$.1f m</string>
+    <string name="discovery_on">Avastamine sisse lülitatud</string>
+    <string name="discovery_off">Avastamine välja lülitatud</string>
 </resources>

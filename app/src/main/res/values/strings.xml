@@ -4,4 +4,8 @@
          tõlkida ilma koodi puutumata (vt values-et/strings.xml). -->
     <string name="app_name">Fog Map</string>
     <string name="discovered">Discovered: %1$.1f%%</string>
+    <string name="discovery_enabled">Discovery enabled</string>
+    <string name="min_accuracy">GPS accuracy: %1$.1f m</string>
+    <string name="discovery_on">Discovery enabled</string>
+    <string name="discovery_off">Discovery disabled</string>
 </resources>

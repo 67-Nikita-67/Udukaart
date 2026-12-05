@@ -7,4 +7,25 @@
     <string name="min_accuracy">GPS-i täpsus: %1$.1f m</string>
     <string name="discovery_on">Avastamine sisse lülitatud</string>
     <string name="discovery_off">Avastamine välja lülitatud</string>
+    <string name="coverage_label">Avastatud</string>
+    <string name="open_album">Album</string>
+    <string name="no_photos">Fotosid veel ei ole</string>
+    <string name="map_placeholder">Siia tuleb kaart (loeng 11)</string>
+    <string name="tab_map">Kaart</string>
+    <string name="tab_streets">Tänavad</string>
+    <string name="street_list_empty">Ühtki tänavat ei ole veel laetud</string>
+    <string name="tab_album">Album</string>
+    <string name="tab_settings">Seaded</string>
+    <string name="take_photo">Pildista</string>
+    <string name="loading">Laen…</string>
+    <string name="city_label">Linn</string>
+    <string name="city_error">Sisesta vähemalt kaks tähemärki</string>
+    <string name="accuracy_label">Vähim täpsus</string>
+    <string name="save">Salvesta</string>
+    <string name="saved">Seaded salvestatud</string>
+    <string name="undo">Võta tagasi</string>
+    <string name="walked_of">%1$s / %2$s</string>
+    <string name="setup_accuracy">GPS-i täpsus (m)</string>
+    <string name="setup_city_error">Vali linn kataloogist</string>
+    <string name="setup_accuracy_error">Sisesta arv vahemikus 5–50</string>
 </resources>

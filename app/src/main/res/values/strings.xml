@@ -8,4 +8,25 @@
     <string name="min_accuracy">GPS accuracy: %1$.1f m</string>
     <string name="discovery_on">Discovery enabled</string>
     <string name="discovery_off">Discovery disabled</string>
+    <string name="coverage_label">Discovered</string>
+    <string name="open_album">Album</string>
+    <string name="no_photos">No photos yet</string>
+    <string name="map_placeholder">Map goes here (lecture 11)</string>
+    <string name="tab_map">Map</string>
+    <string name="tab_streets">Streets</string>
+    <string name="street_list_empty">No streets loaded yet</string>
+    <string name="tab_album">Album</string>
+    <string name="tab_settings">Settings</string>
+    <string name="take_photo">Take a photo</string>
+    <string name="loading">Loading…</string>
+    <string name="city_label">City</string>
+    <string name="city_error">Enter at least two characters</string>
+    <string name="accuracy_label">Minimum accuracy</string>
+    <string name="save">Save</string>
+    <string name="saved">Settings saved</string>
+    <string name="undo">Undo</string>
+    <string name="walked_of">%1$s of %2$s</string>
+    <string name="setup_accuracy">GPS accuracy (m)</string>
+    <string name="setup_city_error">Choose a city from the catalogue</string>
+    <string name="setup_accuracy_error">Enter a number between 5 and 50</string>
 </resources>

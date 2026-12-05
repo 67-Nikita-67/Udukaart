@@ -1,6 +1,7 @@
 package ee.ut.udukaart
 
 import android.os.Bundle
+import androidx.compose.ui.tooling.preview.Preview
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -132,5 +133,33 @@ fun MapRoute(modifier: Modifier = Modifier) {
                 }
             }
         )
+    }
+}
+@Preview(
+    name = "Terve rakendus",
+    showBackground = true,
+    widthDp = 360,
+    heightDp = 720
+)
+@Composable
+private fun UdukaartAppPreview() {
+    UdukaartTheme {
+        MapRoute()
+    }
+}
+
+@Preview(
+    name = "Tume režiim",
+    showBackground = true,
+    widthDp = 360,
+    heightDp = 720
+)
+@Composable
+private fun UdukaartAppDarkPreview() {
+    UdukaartTheme(
+        darkTheme = true,
+        dynamicColor = false
+    ) {
+        MapRoute()
     }
 }

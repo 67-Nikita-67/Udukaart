@@ -1,5 +1,4 @@
 package ee.ut.udukaart
-
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -15,15 +14,27 @@ import kotlinx.coroutines.delay
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
+import android.content.Intent
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 
 private const val TAG = "Udukaart"
 
 class MainActivity : ComponentActivity() {
 
     private val walkDetection: WalkDetection = DemoWalkDetection()
+    private var receivedText by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        receivedText = readSharedText(intent)
+        installSplashScreen()
         super.onCreate(savedInstanceState)
+        Log.d(
+            "MainActivity",
+            if (savedInstanceState == null)
+                "puhas käivitus"
+            else
+                "taastatud olekust"
+        )
         Log.d(TAG, "onCreate: rakendus käivitub")
 
         setContent {
@@ -49,7 +60,9 @@ class MainActivity : ComponentActivity() {
 
                 DisposableEffect(walkDetection) {
                     val listener: (Boolean) -> Unit = {
-                        Log.d(TAG, "WalkDetection: $it")
+                        if (BuildConfig.DEBUG) {
+                            Log.d(TAG, "WalkDetection event")
+                        }
                     }
 
                     walkDetection.addListener(listener)
@@ -60,10 +73,18 @@ class MainActivity : ComponentActivity() {
                 }
 
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    UdukaartApp()
+                    UdukaartApp(receivedText = receivedText)
                 }
             }
         }
+    }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+
+        receivedText = readSharedText(intent)
+
+        Log.d("MainActivity", "onNewIntent")
     }
 
     override fun onStart() {

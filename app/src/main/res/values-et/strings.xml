@@ -33,4 +33,26 @@
     <string name="choose_city">Vali linn</string>
     <string name="back">Tagasi</string>
     <string name="photo_missing">Fotot %1$d ei leitud</string>
+    <string name="tab_lifecycle">Elutsükkel</string>
+    <string name="tab_survival">Olek</string>
+    <string name="lifecycle_title">Elutsükli sündmused</string>
+    <string name="lifecycle_hint">Pööra seadet ja vaata sündmuste järjekorda.</string>
+    <string name="survival_title">Mis elab pööramise üle</string>
+    <string name="survival_volatile">remember — kaob pööramisel</string>
+    <string name="survival_saved">rememberSaveable — jääb alles</string>
+    <string name="survival_note">Salvestamata märkus</string>
+    <string name="survival_add">Lisa üks</string>
+    <string name="survival_hint">Pööra seadet ja võrdle loendureid.</string>
+    <string name="tab_search">Otsing</string>
+    <string name="search_street">Otsi tänavat</string>
+    <string name="search_hint">Sisesta tänava nimi</string>
+    <string name="search_empty">Tänavaid ei leitud</string>
+    <string name="tab_intents">Kavatsused</string>
+    <string name="intents_title">Kavatsused ja tulemused</string>
+    <string name="intents_share">Jaga edenemist</string>
+    <string name="intents_share_text">Olen avastanud %1$.1f%% linnast %2$s</string>
+    <string name="intents_map">Ava kaardirakenduses</string>
+    <string name="intents_received">Saadud tekst</string>
+    <string name="intents_no_text">Jagatud teksti ei ole</string>
+    <string name="map_app_missing">Kaardirakendust ei leitud</string>
 </resources>

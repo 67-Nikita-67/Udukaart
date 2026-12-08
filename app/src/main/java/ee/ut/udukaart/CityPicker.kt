@@ -10,6 +10,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 
 @Composable
 fun CityPickerScreen(
@@ -79,5 +83,55 @@ private fun CityPickerEmptyPreview() {
             cities = emptyList(),
             onCityClick = {}
         )
+    }
+}
+
+class CityPickerActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        val currentCity =
+            intent.getStringExtra(EXTRA_CITY)
+
+        setContent {
+            UdukaartTheme {
+                Surface(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .safeDrawingPadding()
+                ) {
+                    CityPickerScreen(
+                        cities = listOf(
+                            "Tartu",
+                            "Tallinn",
+                            "Pärnu",
+                            "Narva"
+                        ).let { cities ->
+                            if (currentCity in cities) {
+                                cities.sortedBy {
+                                    it != currentCity
+                                }
+                            } else {
+                                cities
+                            }
+                        },
+                        onCityClick = { city ->
+                            setResult(
+                                RESULT_OK,
+                                Intent().putExtra(
+                                    EXTRA_CITY,
+                                    city
+                                )
+                            )
+
+                            finish()
+                        }
+                    )
+                }
+            }
+        }
+    }
+    companion object {
+        const val EXTRA_CITY = "city"
     }
 }

@@ -10,8 +10,11 @@
         android:theme="@style/Theme.Udukaart">
 
         <activity
+            android:theme="@style/Theme.Udukaart.Splash"
             android:name=".MainActivity"
+            android:launchMode="singleTop"
             android:exported="true">
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -26,6 +29,15 @@
                     android:scheme="udukaart"
                     android:host="shared" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
         </activity>
+        <activity
+            android:name=".CityPickerActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Udukaart" />
     </application>
 </manifest>

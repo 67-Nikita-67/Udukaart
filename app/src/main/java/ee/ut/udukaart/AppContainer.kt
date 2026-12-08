@@ -1,6 +1,6 @@
 package ee.ut.udukaart
-
 import android.app.Application
+import android.util.Log
 
 class AppContainer {
 
@@ -22,6 +22,9 @@ class UdukaartApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+
+        Log.i("Startup", "Application.onCreate")
+
         container = AppContainer()
     }
 }

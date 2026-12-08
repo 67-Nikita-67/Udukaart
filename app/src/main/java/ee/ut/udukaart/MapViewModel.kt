@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.createSavedStateHandle
 
 sealed interface MapScreenState {
     data object Loading : MapScreenState
@@ -36,7 +38,9 @@ sealed interface MapScreenState {
 class MapViewModel(
     private val streets: StreetRepository,
     private val location: LocationSource,
-    private val city: String = CITY
+    private val city: String = CITY,
+    private val savedState: SavedStateHandle =
+        SavedStateHandle()
 ) : ViewModel() {
 
     private val points = MutableStateFlow(0)
@@ -49,7 +53,8 @@ class MapViewModel(
 
     private val message = MutableStateFlow<UserMessage?>(null)
 
-    private val selectedPhotoId = MutableStateFlow<Long?>(null)
+    private val selectedPhotoId =
+        savedState.getStateFlow<Long?>("selectedPhotoId", null)
 
     val uiState: StateFlow<MapScreenState> =
         combine(
@@ -79,7 +84,7 @@ class MapViewModel(
         )
 
     fun onPhotoClick(id: Long) {
-        selectedPhotoId.value = id
+        savedState["selectedPhotoId"] = id
 
         val label = sampleState.photos
             .firstOrNull { it.id == id }?.label ?: return
@@ -108,7 +113,8 @@ class MapViewModel(
                     MapViewModel(
                         streets = app.container.streetRepository,
                         location = app.container.locationSource,
-                        city = city
+                        city = city,
+                        savedState = createSavedStateHandle()
                     )
                 }
             }

@@ -4,6 +4,9 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
+val diagnosticsOverride =
+    providers.gradleProperty("udukaart.diagnostics")
+        .map { it.toBooleanStrict() }
 
 android{
     namespace = "ee.ut.udukaart"
@@ -14,12 +17,32 @@ android{
         minSdk = 29
         targetSdk = 36
         versionCode = 1
-        versionName = "0.6"
+        versionName = "0.7"
     }
 
     buildTypes {
+        debug {
+            buildConfigField(
+                "boolean",
+                "DIAGNOSTICS",
+                diagnosticsOverride
+                    .orElse(true)
+                    .get()
+                    .toString()
+            )
+        }
+
         release {
             isMinifyEnabled = false
+
+            buildConfigField(
+                "boolean",
+                "DIAGNOSTICS",
+                diagnosticsOverride
+                    .orElse(false)
+                    .get()
+                    .toString()
+            )
         }
     }
 
@@ -34,6 +57,7 @@ android{
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -47,12 +71,11 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material.icons)
     implementation(libs.androidx.datastore.preferences)
-
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.kotlinx.serialization.json)
-
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)

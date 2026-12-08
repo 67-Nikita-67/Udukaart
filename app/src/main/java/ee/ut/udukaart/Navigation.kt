@@ -6,6 +6,10 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -16,9 +20,9 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.*
 import androidx.navigation.navigation
+import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
-import androidx.navigation.navDeepLink
 
 @Serializable
 data object MapGraph
@@ -47,15 +51,41 @@ data class PhotoRoute(val photoId: Long)
 @Serializable
 data object SettingsRoute
 
+@Serializable
+data object LifecycleDestination
+
+@Serializable
+data object SurvivalRoute
+
+@Serializable
+data object SearchRoute
+
+@Serializable
+data class SearchStreetRoute(val id: Long)
+
+@Serializable
+data object IntentsRoute
+
 @Composable
-fun UdukaartApp() {
+fun UdukaartApp(receivedText: String? = null) {
+
     val navController = rememberNavController()
     val entry by navController.currentBackStackEntryAsState()
     val current = entry?.destination
 
+    LaunchedEffect(receivedText) {
+        if (
+            BuildConfig.DIAGNOSTICS &&
+            receivedText != null
+        ) {
+            navController.navigateToTab(IntentsRoute)
+        }
+    }
+
     Scaffold(
         bottomBar = {
             NavigationBar {
+
                 NavigationBarItem(
                     selected = current?.hierarchy?.any {
                         it.hasRoute(MapGraph::class)
@@ -102,9 +132,9 @@ fun UdukaartApp() {
                 )
 
                 NavigationBarItem(
-                    selected = current?.hierarchy?.any {
-                        it.hasRoute(SettingsRoute::class)
-                    } == true,
+                    selected = current?.hasRoute(
+                        SettingsRoute::class
+                    ) == true,
                     onClick = {
                         navController.navigateToTab(SettingsRoute)
                     },
@@ -115,6 +145,90 @@ fun UdukaartApp() {
                         Text(stringResource(R.string.tab_settings))
                     }
                 )
+
+                NavigationBarItem(
+                    selected = current?.hasRoute(
+                        SearchRoute::class
+                    ) == true ||
+                            current?.hasRoute(
+                                SearchStreetRoute::class
+                            ) == true,
+                    onClick = {
+                        navController.navigateToTab(SearchRoute)
+                    },
+                    icon = {
+                        Icon(Icons.Default.Search, null)
+                    },
+                    label = {
+                        Text(stringResource(R.string.tab_search))
+                    }
+                )
+
+                if (BuildConfig.DIAGNOSTICS) {
+
+                    NavigationBarItem(
+                        selected = current?.hasRoute(
+                            LifecycleDestination::class
+                        ) == true,
+                        onClick = {
+                            navController.navigateToTab(
+                                LifecycleDestination
+                            )
+                        },
+                        icon = {
+                            Icon(Icons.Default.Refresh, null)
+                        },
+                        label = {
+                            Text(
+                                stringResource(
+                                    R.string.tab_lifecycle
+                                )
+                            )
+                        }
+                    )
+
+                    NavigationBarItem(
+                        selected = current?.hasRoute(
+                            SurvivalRoute::class
+                        ) == true,
+                        onClick = {
+                            navController.navigateToTab(
+                                SurvivalRoute
+                            )
+                        },
+                        icon = {
+                            Icon(Icons.Default.Save, null)
+                        },
+                        label = {
+                            Text(
+                                stringResource(
+                                    R.string.tab_survival
+                                )
+                            )
+                        }
+                    )
+
+                    NavigationBarItem(
+                        selected = current?.hasRoute(
+                            IntentsRoute::class
+                        ) == true,
+                        onClick = {
+                            navController.navigateToTab(
+                                IntentsRoute
+                            )
+                        },
+                        icon = {
+                            Icon(Icons.Default.Share, null)
+                        },
+                        label = {
+                            Text(
+                                stringResource(
+                                    R.string.tab_intents
+                                )
+                            )
+                        }
+                    )
+                }
             }
         }
     ) { innerPadding ->
@@ -124,11 +238,15 @@ fun UdukaartApp() {
             startDestination = MapGraph,
             modifier = Modifier.padding(innerPadding)
         ) {
+
             navigation<MapGraph>(
                 startDestination = MapHome
             ) {
+
                 composable<MapHome> {
+
                     Column(Modifier.fillMaxSize()) {
+
                         Button(
                             onClick = {
                                 navController.navigate(
@@ -136,7 +254,11 @@ fun UdukaartApp() {
                                 )
                             }
                         ) {
-                            Text(stringResource(R.string.choose_city))
+                            Text(
+                                stringResource(
+                                    R.string.choose_city
+                                )
+                            )
                         }
 
                         MapRoute(
@@ -146,9 +268,13 @@ fun UdukaartApp() {
                 }
 
                 composable<CityPickerDestination> {
+
                     CityPickerRoute(
                         onCityClick = { city ->
-                            navController.navigate(CityRoute(city)) {
+
+                            navController.navigate(
+                                CityRoute(city)
+                            ) {
                                 popUpTo<CityPickerDestination> {
                                     inclusive = true
                                 }
@@ -164,7 +290,9 @@ fun UdukaartApp() {
                         )
                     )
                 ) { entry ->
-                    val route = entry.toRoute<SharedMapRoute>()
+
+                    val route =
+                        entry.toRoute<SharedMapRoute>()
 
                     SharedMapScreen(
                         city = route.city,
@@ -178,15 +306,19 @@ fun UdukaartApp() {
                 }
 
                 composable<CityRoute> { entry ->
+
                     val route = entry.toRoute<CityRoute>()
 
                     Column(Modifier.fillMaxSize()) {
+
                         TextButton(
                             onClick = {
                                 navController.popBackStack()
                             }
                         ) {
-                            Text(stringResource(R.string.back))
+                            Text(
+                                stringResource(R.string.back)
+                            )
                         }
 
                         MapRoute(
@@ -198,23 +330,31 @@ fun UdukaartApp() {
             }
 
             composable<StreetListRoute> {
+
                 StreetList(
-                    state = StreetListState.Ready(sampleStreets)
+                    state = StreetListState.Ready(
+                        sampleStreets
+                    )
                 )
             }
 
             navigation<AlbumGraph>(
                 startDestination = AlbumHome
             ) {
+
                 composable<AlbumHome> {
+
                     AlbumRoute(
                         onOpenPhoto = { id ->
-                            navController.navigate(PhotoRoute(id))
+                            navController.navigate(
+                                PhotoRoute(id)
+                            )
                         }
                     )
                 }
 
                 composable<PhotoRoute> { entry ->
+
                     val route = entry.toRoute<PhotoRoute>()
 
                     val photo = sampleState.photos.find {
@@ -222,35 +362,116 @@ fun UdukaartApp() {
                     }
 
                     Column {
+
                         TextButton(
                             onClick = {
                                 navController.popBackStack()
                             }
                         ) {
-                            Text(stringResource(R.string.back))
+                            Text(
+                                stringResource(R.string.back)
+                            )
                         }
 
                         Text(
                             text = photo?.label.orEmpty(),
-                            style = MaterialTheme.typography.headlineSmall
+                            style =
+                                MaterialTheme.typography.headlineSmall
                         )
                     }
                 }
             }
 
             composable<SettingsRoute> {
+
                 DiscoverySetupRoute(
                     catalogue = listOf(
-                        "Tartu", "Tallinn", "Narva"
+                        "Tartu",
+                        "Tallinn",
+                        "Narva"
                     )
                 )
+            }
+
+            composable<SearchRoute> {
+
+                SearchRouteContent(
+                    onStreetClick = { id ->
+                        navController.navigate(
+                            SearchStreetRoute(id)
+                        )
+                    }
+                )
+            }
+
+            composable<SearchStreetRoute> { entry ->
+
+                val route =
+                    entry.toRoute<SearchStreetRoute>()
+
+                val street = sampleStreets.find {
+                    it.id == route.id
+                }
+
+                Column(
+                    Modifier.padding(
+                        androidx.compose.ui.unit.Dp(16f)
+                    )
+                ) {
+
+                    TextButton(
+                        onClick = {
+                            navController.popBackStack()
+                        }
+                    ) {
+                        Text(
+                            stringResource(R.string.back)
+                        )
+                    }
+
+                    street?.let {
+
+                        Text(
+                            it.name,
+                            style =
+                                MaterialTheme.typography.headlineSmall
+                        )
+
+                        Text(it.city)
+
+                        Text(
+                            stringResource(
+                                R.string.walked_of,
+                                "%.0f m".format(it.walkedMeters),
+                                "%.0f m".format(it.meters)
+                            )
+                        )
+                    }
+                }
+            }
+
+            if (BuildConfig.DIAGNOSTICS) {
+
+                composable<LifecycleDestination> {
+                    LifecycleRoute()
+                }
+
+                composable<SurvivalRoute> {
+                    BrokenLifecycleScreen()
+                }
+
+                composable<IntentsRoute> {
+                    IntentsScreen(receivedText)
+                }
             }
         }
     }
 }
 
 fun NavController.navigateToTab(route: Any) {
+
     navigate(route) {
+
         popUpTo(graph.findStartDestination().id) {
             saveState = true
         }

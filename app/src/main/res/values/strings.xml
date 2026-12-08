@@ -34,4 +34,26 @@
     <string name="choose_city">Choose a city</string>
     <string name="back">Back</string>
     <string name="photo_missing">Photo %1$d was not found</string>
+    <string name="tab_lifecycle">Lifecycle</string>
+    <string name="tab_survival">State</string>
+    <string name="lifecycle_title">Lifecycle events</string>
+    <string name="lifecycle_hint">Rotate the device and observe the events.</string>
+    <string name="survival_title">State survival</string>
+    <string name="survival_volatile">remember — resets on rotation</string>
+    <string name="survival_saved">rememberSaveable — survives rotation</string>
+    <string name="survival_note">Unsaved note</string>
+    <string name="survival_add">Add one</string>
+    <string name="survival_hint">Rotate the device and compare the counters.</string>
+    <string name="tab_search">Search</string>
+    <string name="search_street">Search for a street</string>
+    <string name="search_hint">Enter a street name</string>
+    <string name="search_empty">No streets found</string>
+    <string name="tab_intents">Intents</string>
+    <string name="intents_title">Intents and results</string>
+    <string name="intents_share">Share progress</string>
+    <string name="intents_share_text">I have discovered %1$.1f%% of %2$s</string>
+    <string name="intents_map">Open in maps</string>
+    <string name="intents_received">Received text</string>
+    <string name="intents_no_text">No shared text</string>
+    <string name="map_app_missing">No map application installed</string>
 </resources>

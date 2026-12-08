@@ -1,7 +1,6 @@
 package ee.ut.udukaart
 
 import android.os.Bundle
-import androidx.compose.ui.tooling.preview.Preview
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -13,6 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.Alignment
 
 private const val TAG = "Udukaart"
 
@@ -58,36 +60,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .safeDrawingPadding()
-                    ) {
-                        MapRoute(
-                            modifier = Modifier.weight(1f)
-                        )
-
-                        DiscoverySettings(
-                            enabled = enabled,
-                            onEnabledChange = { enabled = it },
-                            minAccuracy = minAccuracy,
-                            onMinAccuracyChange = {
-                                minAccuracy = it
-                            }
-                        )
-
-                        if (showMessage) {
-                            Text(
-                                text = stringResource(
-                                    if (enabled)
-                                        R.string.discovery_on
-                                    else
-                                        R.string.discovery_off
-                                ),
-                                modifier = Modifier.padding(16.dp)
-                            )
-                        }
-                    }
+                    UdukaartApp()
                 }
             }
         }
@@ -110,56 +83,83 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun MapRoute(modifier: Modifier = Modifier) {
-    val controls = rememberMapControlsState()
-
-    MapScreen(
-        state = sampleState.copy(
-            selectedPhotoId = controls.selectedPhotoId
-        ),
-        onOpenAlbum = controls::openAlbum,
-        onPhotoClick = controls::onPhotoClick,
-        modifier = modifier
+fun MapRoute(
+    modifier: Modifier = Modifier,
+    city: String = MapViewModel.CITY
+) {
+    val model: MapViewModel = viewModel(
+        key = "map_$city",
+        factory = MapViewModel.factory(city)
     )
 
-    if (controls.albumOpen) {
-        AlertDialog(
-            onDismissRequest = controls::closeAlbum,
-            title = { Text("Album") },
-            text = { Text("Fotosid: ${sampleState.photos.size}") },
-            confirmButton = {
-                TextButton(onClick = controls::closeAlbum) {
-                    Text("Sulge")
+    val state by model.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    var albumOpen by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        when (val current = state) {
+            MapScreenState.Loading -> {
+                CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
+
+            is MapScreenState.Error -> {
+                Text(
+                    text = stringResource(current.message),
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
+
+            is MapScreenState.Ready -> {
+                val noticeText = current.message?.let {
+                    stringResource(
+                        it.text,
+                        *it.args.toTypedArray()
+                    )
+                }
+
+                LaunchedEffect(noticeText) {
+                    if (noticeText != null) {
+                        snackbarHostState.showSnackbar(noticeText)
+                        model.onMessageShown()
+                    }
+                }
+
+                MapScreen(
+                    state = current.map,
+                    onOpenAlbum = { albumOpen = true },
+                    onPhotoClick = model::onPhotoClick,
+                    modifier = Modifier.fillMaxSize()
+                )
+
+                if (albumOpen) {
+                    AlertDialog(
+                        onDismissRequest = {
+                            albumOpen = false
+                        },
+                        title = { Text("Album") },
+                        text = {
+                            Text("Fotosid: ${current.map.photos.size}")
+                        },
+                        confirmButton = {
+                            TextButton(
+                                onClick = { albumOpen = false }
+                            ) {
+                                Text("Sulge")
+                            }
+                        }
+                    )
                 }
             }
-        )
-    }
-}
-@Preview(
-    name = "Terve rakendus",
-    showBackground = true,
-    widthDp = 360,
-    heightDp = 720
-)
-@Composable
-private fun UdukaartAppPreview() {
-    UdukaartTheme {
-        MapRoute()
-    }
-}
+        }
 
-@Preview(
-    name = "Tume režiim",
-    showBackground = true,
-    widthDp = 360,
-    heightDp = 720
-)
-@Composable
-private fun UdukaartAppDarkPreview() {
-    UdukaartTheme(
-        darkTheme = true,
-        dynamicColor = false
-    ) {
-        MapRoute()
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
     }
 }

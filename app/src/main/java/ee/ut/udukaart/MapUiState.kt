@@ -2,17 +2,6 @@ package ee.ut.udukaart
 
 import androidx.annotation.StringRes
 
-data class Street(
-    val id: Long,
-    val name: String,
-    val city: String,
-    val meters: Double,
-    val walkedMeters: Double
-) {
-    val fullyWalked: Boolean
-        get() = walkedMeters >= meters
-}
-
 data class PhotoItem(
     val id: Long,
     val label: String
@@ -41,15 +30,6 @@ data class MapUiState(
         get() = if (totalMeters == 0.0) 0.0
         else 100.0 * walkedMeters / totalMeters
 }
-
-val sampleStreets = listOf(
-    Street(1, "Rüütli", "Tartu", 210.0, 210.0),
-    Street(2, "Küüni", "Tartu", 260.0, 150.0),
-    Street(3, "Lai", "Tartu", 420.0, 0.0),
-    Street(4, "Vabaduse pst", "Tartu", 800.0, 600.0),
-    Street(5, "Viru", "Tallinn", 540.0, 540.0),
-    Street(6, "Pärnu mnt", "Tallinn", 1200.0, 300.0)
-)
 
 val sampleState = MapUiState(
     city = "Tartu",

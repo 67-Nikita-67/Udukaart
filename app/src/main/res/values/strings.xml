@@ -29,4 +29,9 @@
     <string name="setup_accuracy">GPS accuracy (m)</string>
     <string name="setup_city_error">Choose a city from the catalogue</string>
     <string name="setup_accuracy_error">Enter a number between 5 and 50</string>
+    <string name="photo_selected">Selected: %1$s</string>
+    <string name="street_progress_summary">Completed %1$d of %2$d streets</string>
+    <string name="choose_city">Choose a city</string>
+    <string name="back">Back</string>
+    <string name="photo_missing">Photo %1$d was not found</string>
 </resources>

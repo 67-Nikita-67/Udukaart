@@ -1,27 +1,18 @@
 package ee.ut.udukaart
 import androidx.annotation.StringRes
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.createSavedStateHandle
 
 sealed interface MapScreenState {
+
     data object Loading : MapScreenState
 
     data class Error(
@@ -40,43 +31,73 @@ class MapViewModel(
     private val location: LocationSource,
     private val city: String = CITY,
     private val savedState: SavedStateHandle =
-        SavedStateHandle()
+        SavedStateHandle(),
+    private val coverage: (String) -> Flow<CoverageRow> =
+        { flowOf(CoverageRow(0.0, 0.0)) }
 ) : ViewModel() {
 
     private val points = MutableStateFlow(0)
 
     private val counting: Flow<Unit> =
         location.points()
-            .onEach { points.update { n -> n + 1 } }
+            .onEach {
+                points.update { n -> n + 1 }
+            }
             .map { }
-            .onStart { emit(Unit) }
+            .onStart {
+                emit(Unit)
+            }
 
-    private val message = MutableStateFlow<UserMessage?>(null)
+    private val message =
+        MutableStateFlow<UserMessage?>(null)
 
     private val selectedPhotoId =
-        savedState.getStateFlow<Long?>("selectedPhotoId", null)
+        savedState.getStateFlow<Long?>(
+            "selectedPhotoId",
+            null
+        )
+
+    private val mapPhotos = when (city) {
+        "Tallinn" -> listOf(
+            PhotoItem(1, "Pikk"),
+            PhotoItem(2, "Lai"),
+            PhotoItem(3, "Roosikrantsi")
+        )
+
+        "Tartu" -> sampleState.photos
+
+        else -> emptyList()
+    }
+
+    private val data =
+        combine(
+            streets.streets(city),
+            coverage(city)
+        ) { list, row ->
+            list to row
+        }
 
     val uiState: StateFlow<MapScreenState> =
         combine(
-            streets.streets(city),
+            data,
             points,
             message,
             selectedPhotoId,
             counting
-        ) { list, n, msg, selected, _ ->
+        ) { (list, row), n, msg, selected, _ ->
+
             MapScreenState.Ready(
                 map = sampleState.copy(
                     city = city,
                     streets = list,
-                    photos = if (city == "Tartu")
-                        sampleState.photos
-                    else
-                        emptyList(),
-                    selectedPhotoId = selected
+                    photos = mapPhotos,
+                    selectedPhotoId = selected,
+                    databaseCoveragePercent = row.percent
                 ),
                 pointCount = n,
                 message = msg
             )
+
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -86,8 +107,9 @@ class MapViewModel(
     fun onPhotoClick(id: Long) {
         savedState["selectedPhotoId"] = id
 
-        val label = sampleState.photos
-            .firstOrNull { it.id == id }?.label ?: return
+        val label = mapPhotos
+            .firstOrNull { it.id == id }
+            ?.label ?: return
 
         message.value = UserMessage(
             R.string.photo_selected,
@@ -100,21 +122,25 @@ class MapViewModel(
     }
 
     companion object {
-        const val CITY = "Tartu"
+        const val CITY = "Tallinn"
 
         val Factory = factory(CITY)
 
-        fun factory(city: String): ViewModelProvider.Factory =
+        fun factory(
+            city: String
+        ): ViewModelProvider.Factory =
             viewModelFactory {
                 initializer {
                     val app =
-                        this[APPLICATION_KEY] as UdukaartApplication
+                        this[APPLICATION_KEY]
+                                as UdukaartApplication
 
                     MapViewModel(
                         streets = app.container.streetRepository,
                         location = app.container.locationSource,
                         city = city,
-                        savedState = createSavedStateHandle()
+                        savedState = createSavedStateHandle(),
+                        coverage = app.container.streetDao::coverage
                     )
                 }
             }
@@ -122,6 +148,7 @@ class MapViewModel(
 }
 
 sealed interface StreetScreenState {
+
     data object Loading : StreetScreenState
 
     data object NotFound : StreetScreenState
@@ -155,12 +182,17 @@ class StreetViewModel(
                     StreetScreenState.Ready(street)
         }
     }
+
     companion object {
-        fun factory(streetId: Long): ViewModelProvider.Factory =
+
+        fun factory(
+            streetId: Long
+        ): ViewModelProvider.Factory =
             viewModelFactory {
                 initializer {
                     val app =
-                        this[APPLICATION_KEY] as UdukaartApplication
+                        this[APPLICATION_KEY]
+                                as UdukaartApplication
 
                     StreetViewModel(
                         app.container.streetRepository,

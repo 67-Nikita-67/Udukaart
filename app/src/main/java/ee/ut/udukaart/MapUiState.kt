@@ -18,7 +18,8 @@ data class MapUiState(
     val streets: List<Street>,
     val photos: List<PhotoItem>,
     val selectedPhotoId: Long?,
-    val minAccuracy: Float
+    val minAccuracy: Float,
+    val databaseCoveragePercent: Double? = null
 ) {
     val totalMeters: Double
         get() = streets.sumOf { it.meters }
@@ -27,8 +28,14 @@ data class MapUiState(
         get() = streets.sumOf { it.walkedMeters }
 
     val coveragePercent: Double
-        get() = if (totalMeters == 0.0) 0.0
-        else 100.0 * walkedMeters / totalMeters
+        get() = databaseCoveragePercent
+            ?: if (totalMeters <= 0.0) {
+                0.0
+            } else {
+                floorToTenth(
+                    100.0 * walkedMeters / totalMeters
+                )
+            }
 }
 
 val sampleState = MapUiState(

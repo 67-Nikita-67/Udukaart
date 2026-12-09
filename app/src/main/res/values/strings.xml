@@ -56,4 +56,15 @@
     <string name="intents_received">Received text</string>
     <string name="intents_no_text">No shared text</string>
     <string name="map_app_missing">No map application installed</string>
+    <string name="storage_title">Storage</string>
+    <string name="storage_ceiling">Storage limit: %1$d MB</string>
+    <string name="storage_increase">Increase by 100 MB</string>
+    <string name="storage_new_limit">New limit (MB)</string>
+    <string name="storage_warn">Warn when over limit</string>
+    <string name="storage_total">Estimated total: %1$d bytes</string>
+    <string name="storage_over">Storage limit exceeded</string>
+    <string name="storage_row">Segments: %1$d; opened parts: %2$d; estimated %3$d bytes</string>
+    <string name="storage_delete">Delete city</string>
+    <string name="storage_confirm">Delete %1$s? Its discovered meters will be lost.</string>
+    <string name="storage_demo">Add demo city (Narva)</string>
 </resources>

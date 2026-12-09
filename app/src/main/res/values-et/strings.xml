@@ -55,4 +55,15 @@
     <string name="intents_received">Saadud tekst</string>
     <string name="intents_no_text">Jagatud teksti ei ole</string>
     <string name="map_app_missing">Kaardirakendust ei leitud</string>
+    <string name="storage_title">Salvestusruum</string>
+    <string name="storage_ceiling">Salvestusruumi lagi: %1$d MB</string>
+    <string name="storage_increase">Suurenda 100 MB võrra</string>
+    <string name="storage_new_limit">Uus lagi (MB)</string>
+    <string name="storage_warn">Hoiata lae ületamisel</string>
+    <string name="storage_total">Hinnanguline kogukulu: %1$d baiti</string>
+    <string name="storage_over">Salvestusruumi lagi on ületatud</string>
+    <string name="storage_row">Lõike: %1$d; avatud osi: %2$d; hinnanguliselt %3$d baiti</string>
+    <string name="storage_delete">Kustuta linn</string>
+    <string name="storage_confirm">Kustutada %1$s? Linna avatud meetrid kaovad.</string>
+    <string name="storage_demo">Lisa näidislinn (Narva)</string>
 </resources>

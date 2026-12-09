@@ -50,7 +50,8 @@ data class PhotoRoute(val photoId: Long)
 
 @Serializable
 data object SettingsRoute
-
+@Serializable
+data object StorageDestination
 @Serializable
 data object LifecycleDestination
 
@@ -134,7 +135,10 @@ fun UdukaartApp(receivedText: String? = null) {
                 NavigationBarItem(
                     selected = current?.hasRoute(
                         SettingsRoute::class
-                    ) == true,
+                    ) == true ||
+                            current?.hasRoute(
+                                StorageDestination::class
+                            ) == true,
                     onClick = {
                         navController.navigateToTab(SettingsRoute)
                     },
@@ -330,12 +334,7 @@ fun UdukaartApp(receivedText: String? = null) {
             }
 
             composable<StreetListRoute> {
-
-                StreetList(
-                    state = StreetListState.Ready(
-                        sampleStreets
-                    )
-                )
+                DatabaseStreetsRoute()
             }
 
             navigation<AlbumGraph>(
@@ -383,13 +382,38 @@ fun UdukaartApp(receivedText: String? = null) {
             }
 
             composable<SettingsRoute> {
-
-                DiscoverySetupRoute(
-                    catalogue = listOf(
-                        "Tartu",
-                        "Tallinn",
-                        "Narva"
+                Column(
+                    Modifier.fillMaxSize()
+                ) {
+                    Button(
+                        onClick = {
+                            navController.navigate(
+                                StorageDestination
+                            )
+                        }
+                    ) {
+                        Text(
+                            stringResource(
+                                R.string.storage_title
+                            )
+                        )
+                    }
+                    DiscoverySetupRoute(
+                        catalogue = listOf(
+                            "Tartu",
+                            "Tallinn",
+                            "Narva"
+                        ),
+                        modifier = Modifier.weight(1f)
                     )
+                }
+            }
+            composable<StorageDestination> {
+
+                StorageRoute(
+                    onBack = {
+                        navController.popBackStack()
+                    }
                 )
             }
 

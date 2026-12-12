@@ -1,13 +1,13 @@
 package ee.ut.udukaart
+
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 val MIGRATION_1_2 =
     object : Migration(1, 2) {
 
-        override fun migrate(
-            db: SupportSQLiteDatabase
-        ) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+
             db.execSQL(
                 "ALTER TABLE points ADD COLUMN bearing REAL"
             )
@@ -19,16 +19,17 @@ val MIGRATION_1_2 =
             )
         }
     }
+
+
 val MIGRATION_2_3 =
     object : Migration(2, 3) {
-        override fun migrate(
-            db: SupportSQLiteDatabase
-        ) {
+
+        override fun migrate(db: SupportSQLiteDatabase) {
+
             db.execSQL(
                 """CREATE TABLE IF NOT EXISTS
                    segment_bounds (
-                       segmentId INTEGER NOT NULL
-                           PRIMARY KEY,
+                       segmentId INTEGER NOT NULL PRIMARY KEY,
                        minLat REAL NOT NULL,
                        maxLat REAL NOT NULL,
                        minLon REAL NOT NULL,
@@ -39,14 +40,13 @@ val MIGRATION_2_3 =
                            ON DELETE CASCADE
                    )"""
             )
-            for (
-            column in listOf(
+
+            for (column in listOf(
                 "minLat",
                 "maxLat",
                 "minLon",
                 "maxLon"
-            )
-            ) {
+            )) {
                 db.execSQL(
                     """CREATE INDEX IF NOT EXISTS
                        index_segment_bounds_$column
@@ -62,6 +62,20 @@ val MIGRATION_2_3 =
                           MIN(startLon, endLon),
                           MAX(startLon, endLon)
                    FROM segments"""
+            )
+        }
+    }
+
+
+val MIGRATION_3_4 =
+    object : Migration(3, 4) {
+
+        override fun migrate(db: SupportSQLiteDatabase) {
+
+            db.execSQL(
+                """ALTER TABLE cities
+                   ADD COLUMN updatedAtMillis
+                   INTEGER NOT NULL DEFAULT 0"""
             )
         }
     }

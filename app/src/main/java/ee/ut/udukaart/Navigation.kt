@@ -53,6 +53,8 @@ data object SettingsRoute
 @Serializable
 data object StorageDestination
 @Serializable
+data object CityDownloadDestination
+@Serializable
 data object LifecycleDestination
 
 @Serializable
@@ -382,9 +384,11 @@ fun UdukaartApp(receivedText: String? = null) {
             }
 
             composable<SettingsRoute> {
+
                 Column(
                     Modifier.fillMaxSize()
                 ) {
+
                     Button(
                         onClick = {
                             navController.navigate(
@@ -398,12 +402,25 @@ fun UdukaartApp(receivedText: String? = null) {
                             )
                         )
                     }
+
+                    Button(
+                        onClick = {
+                            navController.navigate(
+                                CityDownloadDestination
+                            )
+                        }
+                    ) {
+                        Text(
+                            stringResource(
+                                R.string.download_title
+                            )
+                        )
+                    }
+
                     DiscoverySetupRoute(
-                        catalogue = listOf(
-                            "Tartu",
-                            "Tallinn",
-                            "Narva"
-                        ),
+                        catalogue = CITY_CATALOG.map {
+                            it.name
+                        },
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -411,6 +428,14 @@ fun UdukaartApp(receivedText: String? = null) {
             composable<StorageDestination> {
 
                 StorageRoute(
+                    onBack = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+            composable<CityDownloadDestination> {
+
+                CityDownloadRoute(
                     onBack = {
                         navController.popBackStack()
                     }

@@ -9,7 +9,9 @@ data class CityEntity(
     val id: Long = 0,
     val name: String,
     @Embedded(prefix = "bbox_")
-    val bounds: BoundingBox
+    val bounds: BoundingBox,
+    @ColumnInfo(defaultValue = "0")
+    val updatedAtMillis: Long = 0L
 )
 
 data class BoundingBox(
@@ -173,7 +175,23 @@ interface CityDao {
 
     @Transaction
     @Query("SELECT * FROM cities WHERE id = :cityId")
-    suspend fun withStreets(cityId: Long): CityWithStreets?
+    suspend fun withStreets(
+        cityId: Long
+    ): CityWithStreets?
+
+    @Query("SELECT * FROM cities")
+    suspend fun allCities(): List<CityEntity>
+
+    @Query("SELECT * FROM cities WHERE name = :name")
+    fun observeCity(name: String): Flow<CityEntity?>
+
+    @Query(
+        "UPDATE cities SET updatedAtMillis = :time WHERE name = :name"
+    )
+    suspend fun updateRefreshTime(
+        name: String,
+        time: Long
+    )
 }
 
 @Dao
@@ -247,6 +265,8 @@ interface StreetDao {
     suspend fun insertAll(
         streets: List<StreetEntity>
     ): List<Long>
+    @Query("SELECT * FROM streets WHERE cityId = :cityId")
+    suspend fun inCity(cityId: Long): List<StreetEntity>
 }
 
 @Dao
@@ -316,7 +336,7 @@ interface OpenedSpanDao {
         SegmentBounds::class
     ],
 
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 abstract class UdukaartDatabase :

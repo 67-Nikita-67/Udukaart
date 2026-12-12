@@ -37,6 +37,7 @@ class MainActivity : ComponentActivity() {
         )
         Log.d(TAG, "onCreate: rakendus käivitub")
 
+
         setContent {
             UdukaartTheme {
                 var enabled by rememberSaveable {

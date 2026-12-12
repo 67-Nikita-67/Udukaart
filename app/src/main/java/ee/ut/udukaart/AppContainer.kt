@@ -1,4 +1,5 @@
 package ee.ut.udukaart
+
 import android.app.Application
 import android.content.Context
 import android.util.Log
@@ -7,7 +8,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import okhttp3.OkHttpClient
+
 class AppContainer(context: Context) {
+
+    private val scope =
+        CoroutineScope(
+            SupervisorJob() + Dispatchers.IO
+        )
 
     val database: UdukaartDatabase =
         Room.databaseBuilder(
@@ -17,7 +25,8 @@ class AppContainer(context: Context) {
         )
             .addMigrations(
                 MIGRATION_1_2,
-                MIGRATION_2_3
+                MIGRATION_2_3,
+                MIGRATION_3_4
             )
             .build()
 
@@ -37,6 +46,37 @@ class AppContainer(context: Context) {
     val segmentDao = database.segmentDao()
     val openedSpanDao = database.openedSpanDao()
     val pointDao = database.pointDao()
+
+    private val httpClient: OkHttpClient =
+        buildOkHttpClient(
+            debug = BuildConfig.DEBUG
+        )
+
+    private val overpassApi: OverpassApi =
+        PoliteOverpass(
+            delegate = buildOverpassApi(
+                httpClient,
+                "https://overpass-api.de/"
+            ),
+            logger = { message ->
+                if (BuildConfig.DEBUG) {
+                    Log.d(
+                        "PoliteOverpass",
+                        message
+                    )
+                }
+            }
+        )
+
+    val cityRepository =
+        CityRepository(overpassApi, database)
+
+    val cityCache =
+        CityCache(
+            db = database,
+            repository = cityRepository,
+            scope = scope
+        )
 }
 
 class UdukaartApplication : Application() {

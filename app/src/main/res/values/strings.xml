@@ -94,4 +94,26 @@
     <string name="cache_updated">City data updated</string>
     <string name="cache_offline">Saved data remains available.</string>
     <string name="cache_unnamed">Unnamed roads</string>
+    <string name="consent_title">Explore your city on foot</string>
+    <string name="consent_what">Udukaart marks the metres you walk on the map — by itself, without a button.</string>
+    <string name="consent_always">To do that it uses your location even when the app is closed, but only while you walk.</string>
+    <string name="consent_steps">Next the phone asks for three permissions: precise location, physical activity and “Allow all the time”.</string>
+    <string name="consent_continue">Continue</string>
+    <string name="consent_later">Not now</string>
+    <string name="consent_allow">Allow</string>
+    <string name="consent_allow_always_label">Allow all the time</string>
+    <string name="discovery_off_location">Discovery is off: location permission has not been given.</string>
+    <string name="discovery_off_coarse">Discovery is off: approximate location does not show which street you are walking on.</string>
+    <string name="discovery_off_blocked">Discovery is off: location is blocked. Allow it in settings.</string>
+    <string name="discovery_off_activity">Discovery is off: the app cannot tell when you walk. Allow physical activity.</string>
+    <string name="discovery_off_background">Discovery is off: the app discovers even when it is closed and needs “%1$s” in the location permission.</string>
+    <string name="discovery_off_coarse_blocked">Discovery is off: approximate location does not show which street you are walking on. Allow precise location in settings.</string>
+    <string name="discovery_off_play_services">Discovery is off: location comes from Google Play services, which cannot be used on this device.</string>
+    <string name="tracking_title">Udukaart is recording while you walk</string>
+    <string name="channel_tracking">Recording while walking</string>
+    <string name="street_not_found">Street not found</string>
+    <string name="gate_why_where">Why is location permission needed?</string>
+    <string name="gate_allow_precise">Allow precise location</string>
+    <string name="gate_open_settings">Open settings</string>
+
 </resources>

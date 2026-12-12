@@ -33,7 +33,6 @@ interface PointDao {
     suspend fun insertAll(
         points: List<PointEntity>
     )
-
     @Query(
         "SELECT * FROM points ORDER BY timeMillis"
     )
@@ -42,6 +41,8 @@ interface PointDao {
     @Query("SELECT COUNT(*) FROM points")
     suspend fun count(): Int
 
+    @Query("SELECT COUNT(*) FROM points")
+    fun observeCount(): kotlinx.coroutines.flow.Flow<Int>
     @Query(
         "SELECT COUNT(*) FROM points WHERE timeMillis < :threshold"
     )

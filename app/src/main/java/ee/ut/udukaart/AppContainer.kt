@@ -33,8 +33,14 @@ class AppContainer(context: Context) {
     val streetRepository: StreetRepository =
         RoomStreetRepository(database.streetDao())
 
+    val settingsRepository =
+        SettingsRepository(context.applicationContext)
+
     val locationSource: LocationSource =
-        FakeLocationSource()
+        LocationSourceReal(
+            context.applicationContext,
+            settingsRepository.settings
+        )
 
     val photoRepository: PhotoRepository by lazy {
         FakePhotoRepository()

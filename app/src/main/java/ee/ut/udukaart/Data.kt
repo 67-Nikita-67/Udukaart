@@ -28,7 +28,7 @@ interface StreetRepository {
 }
 
 interface LocationSource {
-    fun points(): Flow<Point>
+    fun points(): Flow<TrackPoint>
 }
 
 class FakeStreetRepository(
@@ -43,15 +43,29 @@ class FakeStreetRepository(
     override suspend fun street(id: Long): Street? =
         data.value.find { it.id == id }
 }
-
 class FakeLocationSource(
     private val track: List<Point> = sampleTrack
 ) : LocationSource {
-
-    override fun points(): Flow<Point> = flow {
+    override fun points(): Flow<TrackPoint> = flow {
+        var index = 0L
+        var previous: TrackPoint? = null
         while (true) {
             for (p in track) {
-                emit(p)
+
+                val point = TrackPoint(
+                    latitude = p.lat,
+                    longitude = p.lon,
+                    accuracyMeters = 5f,
+                    timeMillis = index++ * 10_000L
+                )
+
+                val speed =
+                    previous?.let {
+                        speedBetween(it, point)
+                    }?.toFloat()
+
+                emit(point.copy(speedMs = speed))
+                previous = point
                 delay(500)
             }
         }
@@ -67,9 +81,14 @@ val sampleStreets = listOf(
 )
 
 val sampleTrack = listOf(
-    Point(58.3776, 26.7290),
-    Point(58.3781, 26.7292),
-    Point(58.3790, 26.7301)
+    Point(59.437900, 24.745500),
+    Point(59.438013, 24.745613),
+    Point(59.438125, 24.745725),
+    Point(59.438238, 24.745838),
+    Point(59.438350, 24.745950),
+    Point(59.438463, 24.746063),
+    Point(59.438575, 24.746175),
+    Point(59.438688, 24.746288)
 )
 interface PhotoRepository {
     fun photos(): Flow<List<PhotoItem>>

@@ -93,4 +93,25 @@
     <string name="cache_updated">Linna andmed on värskendatud</string>
     <string name="cache_offline">Salvestatud andmed on endiselt kättesaadavad.</string>
     <string name="cache_unnamed">Nimeta teed</string>
+    <string name="consent_title">Avasta oma linna jalgsi</string>
+    <string name="consent_what">Udukaart märgib kaardile meetrid, mille sa kõnnid — ise, ilma nuputa.</string>
+    <string name="consent_always">Selleks kasutab ta asukohta ka siis, kui rakendus on suletud, aga ainult siis, kui sa kõnnid.</string>
+    <string name="consent_steps">Järgmisena küsib telefon kolme luba: täpne asukoht, kehaline tegevus ja „Luba kogu aeg“.</string>
+    <string name="consent_continue">Jätka</string>
+    <string name="consent_later">Mitte praegu</string>
+    <string name="consent_allow">Luba</string>
+    <string name="consent_allow_always_label">Luba kogu aeg</string>
+    <string name="discovery_off_location">Avastamine ei käi: asukohaluba ei ole antud.</string>
+    <string name="discovery_off_coarse">Avastamine ei käi: ligikaudne asukoht ei näita, millisel tänaval sa kõnnid.</string>
+    <string name="discovery_off_blocked">Avastamine ei käi: asukoht on keelatud. Luba see seadetes.</string>
+    <string name="discovery_off_activity">Avastamine ei käi: rakendus ei tea, millal sa kõnnid. Luba kehaline tegevus.</string>
+    <string name="discovery_off_background">Avastamine ei käi: rakendus avastab ka suletuna ja vajab asukohaloas valikut „%1$s“.</string>
+    <string name="discovery_off_coarse_blocked">Avastamine ei käi: ligikaudne asukoht ei näita, millisel tänaval sa kõnnid. Luba täpne asukoht seadetes.</string>
+    <string name="discovery_off_play_services">Avastamine ei käi: asukoht tuleb Google Play teenustest, mida selles seadmes kasutada ei saa.</string>
+    <string name="tracking_title">Udukaart salvestab, kuni sa kõnnid</string>
+    <string name="channel_tracking">Salvestamine kõndides</string>
+    <string name="street_not_found">Tänavat ei leitud</string>
+    <string name="gate_why_where">Miks on asukohaluba vajalik?</string>
+    <string name="gate_allow_precise">Luba täpne asukoht</string>
+    <string name="gate_open_settings">Ava seaded</string>
 </resources>

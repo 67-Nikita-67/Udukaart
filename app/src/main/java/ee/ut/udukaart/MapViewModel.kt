@@ -1,4 +1,5 @@
 package ee.ut.udukaart
+
 import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -28,25 +29,13 @@ sealed interface MapScreenState {
 
 class MapViewModel(
     private val streets: StreetRepository,
-    private val location: LocationSource,
     private val city: String = CITY,
     private val savedState: SavedStateHandle =
         SavedStateHandle(),
     private val coverage: (String) -> Flow<CoverageRow> =
-        { flowOf(CoverageRow(0.0, 0.0)) }
+        { flowOf(CoverageRow(0.0, 0.0)) },
+    private val points: Flow<Int> = flowOf(0)
 ) : ViewModel() {
-
-    private val points = MutableStateFlow(0)
-
-    private val counting: Flow<Unit> =
-        location.points()
-            .onEach {
-                points.update { n -> n + 1 }
-            }
-            .map { }
-            .onStart {
-                emit(Unit)
-            }
 
     private val message =
         MutableStateFlow<UserMessage?>(null)
@@ -58,6 +47,7 @@ class MapViewModel(
         )
 
     private val mapPhotos = when (city) {
+
         "Tallinn" -> listOf(
             PhotoItem(1, "Pikk"),
             PhotoItem(2, "Lai"),
@@ -82,9 +72,8 @@ class MapViewModel(
             data,
             points,
             message,
-            selectedPhotoId,
-            counting
-        ) { (list, row), n, msg, selected, _ ->
+            selectedPhotoId
+        ) { (list, row), n, msg, selected ->
 
             MapScreenState.Ready(
                 map = sampleState.copy(
@@ -105,6 +94,7 @@ class MapViewModel(
         )
 
     fun onPhotoClick(id: Long) {
+
         savedState["selectedPhotoId"] = id
 
         val label = mapPhotos
@@ -122,6 +112,7 @@ class MapViewModel(
     }
 
     companion object {
+
         const val CITY = "Tallinn"
 
         val Factory = factory(CITY)
@@ -130,17 +121,19 @@ class MapViewModel(
             city: String
         ): ViewModelProvider.Factory =
             viewModelFactory {
+
                 initializer {
+
                     val app =
                         this[APPLICATION_KEY]
                                 as UdukaartApplication
 
                     MapViewModel(
                         streets = app.container.streetRepository,
-                        location = app.container.locationSource,
                         city = city,
                         savedState = createSavedStateHandle(),
-                        coverage = app.container.streetDao::coverage
+                        coverage = app.container.streetDao::coverage,
+                        points = app.container.pointDao.observeCount()
                     )
                 }
             }
@@ -172,7 +165,9 @@ class StreetViewModel(
         _state.asStateFlow()
 
     init {
+
         viewModelScope.launch {
+
             val street = repository.street(streetId)
 
             _state.value =
@@ -189,7 +184,9 @@ class StreetViewModel(
             streetId: Long
         ): ViewModelProvider.Factory =
             viewModelFactory {
+
                 initializer {
+
                     val app =
                         this[APPLICATION_KEY]
                                 as UdukaartApplication

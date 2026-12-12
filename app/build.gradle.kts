@@ -105,4 +105,5 @@ dependencies {
     implementation(libs.okhttp.logging)
     implementation(libs.retrofit.kotlinx.serialization)
     testImplementation(libs.okhttp.mockwebserver)
+    implementation(libs.play.services.location)
 }

@@ -50,6 +50,9 @@ data class PhotoRoute(val photoId: Long)
 
 @Serializable
 data object SettingsRoute
+
+@Serializable
+data object TrackingDiagnosticsDestination
 @Serializable
 data object StorageDestination
 @Serializable
@@ -397,9 +400,7 @@ fun UdukaartApp(receivedText: String? = null) {
                         }
                     ) {
                         Text(
-                            stringResource(
-                                R.string.storage_title
-                            )
+                            stringResource(R.string.storage_title)
                         )
                     }
 
@@ -411,10 +412,18 @@ fun UdukaartApp(receivedText: String? = null) {
                         }
                     ) {
                         Text(
-                            stringResource(
-                                R.string.download_title
-                            )
+                            stringResource(R.string.download_title)
                         )
+                    }
+
+                    Button(
+                        onClick = {
+                            navController.navigate(
+                                TrackingDiagnosticsDestination
+                            )
+                        }
+                    ) {
+                        Text("Tracking diagnostics")
                     }
 
                     DiscoverySetupRoute(
@@ -424,6 +433,14 @@ fun UdukaartApp(receivedText: String? = null) {
                         modifier = Modifier.weight(1f)
                     )
                 }
+            }
+            composable<TrackingDiagnosticsDestination> {
+
+                TrackingDiagnostics(
+                    onBack = {
+                        navController.popBackStack()
+                    }
+                )
             }
             composable<StorageDestination> {
 

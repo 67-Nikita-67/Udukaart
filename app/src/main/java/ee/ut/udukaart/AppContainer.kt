@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
+import kotlinx.coroutines.flow.combine
 
 class AppContainer(context: Context) {
 
@@ -26,7 +27,8 @@ class AppContainer(context: Context) {
             .addMigrations(
                 MIGRATION_1_2,
                 MIGRATION_2_3,
-                MIGRATION_3_4
+                MIGRATION_3_4,
+                MIGRATION_4_5
             )
             .build()
 
@@ -83,6 +85,38 @@ class AppContainer(context: Context) {
             repository = cityRepository,
             scope = scope
         )
+
+    val fogState = FogState()
+
+    val spanRecorder = SpanRecorder(
+        database,
+        fogState
+    )
+
+    init {
+
+        scope.launch {
+
+            combine(
+                segmentDao.observeAllSegments(),
+                openedSpanDao.observeAll()
+            ) { segments, spans ->
+
+                segments to spans
+
+            }.collect { (segments, spans) ->
+
+                val shapes =
+                    segments.map {
+                        it.toMapSegment()
+                    }
+
+                fogState.setSegments(shapes)
+
+                fogState.setOpened(spans)
+            }
+        }
+    }
 }
 
 class UdukaartApplication : Application() {

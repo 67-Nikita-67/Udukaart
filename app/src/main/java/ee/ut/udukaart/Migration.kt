@@ -79,3 +79,17 @@ val MIGRATION_3_4 =
             )
         }
     }
+val MIGRATION_4_5 =
+    object : Migration(4, 5) {
+
+        override fun migrate(
+            db: SupportSQLiteDatabase
+        ) {
+
+            db.execSQL(
+                """CREATE INDEX IF NOT EXISTS
+                   index_segments_startLat_startLon
+                   ON segments(startLat, startLon)"""
+            )
+        }
+    }

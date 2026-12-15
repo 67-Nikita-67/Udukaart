@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -5,6 +7,18 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
 }
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+
+    if (file.exists()) {
+        file.inputStream().use {
+            load(it)
+        }
+    }
+}
+
+val mapsApiKey =
+    localProperties.getProperty("MAPS_API_KEY") ?: ""
 val diagnosticsOverride =
     providers.gradleProperty("udukaart.diagnostics")
         .map { it.toBooleanStrict() }
@@ -14,6 +28,13 @@ android{
     compileSdk = 36
 
     defaultConfig {
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
+
+        buildConfigField(
+            "boolean",
+            "HAS_MAPS_KEY",
+            mapsApiKey.isNotBlank().toString()
+        )
         applicationId = "ee.ut.udukaart"
         minSdk = 29
         targetSdk = 36
@@ -106,4 +127,6 @@ dependencies {
     implementation(libs.retrofit.kotlinx.serialization)
     testImplementation(libs.okhttp.mockwebserver)
     implementation(libs.play.services.location)
+    implementation(libs.play.services.maps)
+    implementation(libs.maps.compose)
 }

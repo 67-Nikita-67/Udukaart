@@ -77,9 +77,15 @@ data class WayEntity(
 @Entity(
     tableName = "segments",
     indices = [
-        Index(value = ["wayId", "seq"], unique = true),
+        Index(
+            value = ["wayId", "seq"],
+            unique = true
+        ),
         Index("startNode"),
-        Index("endNode")
+        Index("endNode"),
+        Index(
+            value = ["startLat", "startLon"]
+        )
     ],
     foreignKeys = [
         ForeignKey(
@@ -283,6 +289,58 @@ interface WayDao {
 
 @Dao
 interface SegmentDao {
+    @Query(
+        """SELECT s.* FROM segments s
+       JOIN ways w ON w.osmId = s.wayId
+       JOIN cities c ON c.id = w.cityId
+       WHERE c.name = :city
+       AND w.counted = 1"""
+    )
+    fun countedNetwork(
+        city: String
+    ): Flow<List<SegmentEntity>>
+
+    @Query(
+        """SELECT s.* FROM segments s
+       JOIN ways w ON w.osmId = s.wayId
+       JOIN cities c ON c.id = w.cityId
+       WHERE c.name = :city
+       AND w.counted = 0"""
+    )
+    fun centreNetwork(
+        city: String
+    ): Flow<List<SegmentEntity>>
+
+    @Query(
+        """SELECT s.* FROM segments s
+       JOIN ways w ON w.osmId = s.wayId
+       JOIN cities c ON c.id = w.cityId
+       WHERE c.name = :city
+       AND w.counted = 1
+       AND s.startLat BETWEEN :south AND :north
+       AND s.startLon BETWEEN :west AND :east"""
+    )
+    suspend fun networkInView(
+        city: String,
+        south: Double,
+        north: Double,
+        west: Double,
+        east: Double
+    ): List<SegmentEntity>
+
+    @Query(
+        """SELECT COALESCE(MAX(s.lengthMeters), 0)
+       FROM segments s
+       JOIN ways w ON w.osmId = s.wayId
+       JOIN cities c ON c.id = w.cityId
+       WHERE c.name = :city"""
+    )
+    suspend fun longestSegment(
+        city: String
+    ): Double
+
+    @Query("SELECT * FROM segments")
+    fun observeAllSegments(): Flow<List<SegmentEntity>>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAll(
@@ -305,6 +363,25 @@ interface SegmentDao {
 
 @Dao
 interface OpenedSpanDao {
+
+    @Insert
+    suspend fun insert(
+        span: OpenedSpanEntity
+    ): Long
+
+    @Query("SELECT * FROM opened_spans")
+    fun observeAll(): Flow<List<OpenedSpanEntity>>
+
+    @Query(
+        """UPDATE opened_spans
+       SET fromM = :fromM, toM = :toM
+       WHERE id = :id"""
+    )
+    suspend fun extend(
+        id: Long,
+        fromM: Double,
+        toM: Double
+    )
 
     @Insert
     suspend fun insertAll(
@@ -336,7 +413,7 @@ interface OpenedSpanDao {
         SegmentBounds::class
     ],
 
-    version = 4,
+    version = 5,
     exportSchema = true
 )
 abstract class UdukaartDatabase :

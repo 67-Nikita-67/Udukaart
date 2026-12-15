@@ -102,6 +102,7 @@ class TrackingService : Service() {
     private fun startCollecting(): Job =
         scope.launch {
 
+            container.spanRecorder.walkStarted()
             var last: TrackPoint? = null
             var acceptedSteps = 0
 
@@ -158,9 +159,7 @@ class TrackingService : Service() {
 
                     if (entry.accepted) {
 
-                        container.pointDao.insert(
-                            point.toPointEntity()
-                        )
+                        container.spanRecorder.record(point)
 
                         last = point
 

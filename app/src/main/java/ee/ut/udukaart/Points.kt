@@ -24,6 +24,20 @@ data class PointEntity(
 @Dao
 interface PointDao {
 
+    @Query(
+        "SELECT * FROM points ORDER BY timeMillis DESC LIMIT 1"
+    )
+    fun latest(): kotlinx.coroutines.flow.Flow<PointEntity?>
+
+    @Query(
+        """SELECT * FROM points
+       WHERE timeMillis >= :since
+       ORDER BY timeMillis"""
+    )
+    fun today(
+        since: Long
+    ): kotlinx.coroutines.flow.Flow<List<PointEntity>>
+
     @Insert
     suspend fun insert(
         point: PointEntity

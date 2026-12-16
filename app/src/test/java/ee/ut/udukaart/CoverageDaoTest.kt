@@ -39,10 +39,14 @@ class CoverageDaoTest {
     fun setUp() {
         val context: Context = ApplicationProvider.getApplicationContext()
         roomExecutor = Executors.newSingleThreadExecutor()
-        db = Room.inMemoryDatabaseBuilder(context, UdukaartDatabase::class.java)
+        db = Room.inMemoryDatabaseBuilder(
+            context,
+            UdukaartDatabase::class.java
+        )
+            .addTypeConverter(testSecretConverters())
             .setQueryExecutor(roomExecutor)
             .setTransactionExecutor(roomExecutor)
-            .allowMainThreadQueries() // AINULT testis, mitte rakenduses
+            .allowMainThreadQueries()
             .build()
     }
 

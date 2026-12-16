@@ -36,6 +36,7 @@ class SpatialIndexTest {
                 .getApplicationContext<Context>(),
             UdukaartDatabase::class.java
         )
+            .addTypeConverter(testSecretConverters())
             .setQueryExecutor(executor)
             .setTransactionExecutor(executor)
             .allowMainThreadQueries()

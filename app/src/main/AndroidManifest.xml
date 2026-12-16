@@ -18,7 +18,11 @@
         android:name=".UdukaartApplication"
         android:label="@string/app_name"
         android:supportsRtl="true"
+        android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:theme="@style/Theme.Udukaart">
+
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="${MAPS_API_KEY}" />
@@ -33,9 +37,9 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
-
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
@@ -43,16 +47,20 @@
                     android:scheme="udukaart"
                     android:host="shared" />
             </intent-filter>
+
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
+
         </activity>
+
         <activity
             android:name=".CityPickerActivity"
             android:exported="false"
             android:theme="@style/Theme.Udukaart" />
+
         <service
             android:name=".TrackingService"
             android:exported="false"
@@ -69,4 +77,5 @@
         </receiver>
 
     </application>
+
 </manifest>

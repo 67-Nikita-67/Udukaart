@@ -44,7 +44,11 @@ class CityRepositoryTest {
         server.start()
         val context: Context = ApplicationProvider.getApplicationContext()
         roomExecutor = Executors.newSingleThreadExecutor()
-        db = Room.inMemoryDatabaseBuilder(context, UdukaartDatabase::class.java)
+        db = Room.inMemoryDatabaseBuilder(
+            context,
+            UdukaartDatabase::class.java
+        )
+            .addTypeConverter(testSecretConverters())
             .setQueryExecutor(roomExecutor)
             .setTransactionExecutor(roomExecutor)
             .build()

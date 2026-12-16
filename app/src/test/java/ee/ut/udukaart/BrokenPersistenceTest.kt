@@ -43,6 +43,7 @@ class BrokenPersistenceTest {
             context,
             UdukaartDatabase::class.java
         )
+            .addTypeConverter(testSecretConverters())
             .setQueryExecutor(executor)
             .setTransactionExecutor(executor)
             .allowMainThreadQueries()

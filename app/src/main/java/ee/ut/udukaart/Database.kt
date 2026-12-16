@@ -408,26 +408,41 @@ interface OpenedSpanDao {
         StreetEntity::class,
         WayEntity::class,
         SegmentEntity::class,
-        PointEntity::class,
+        EncryptedPointEntity::class,
+        HistoryArchiveEntity::class,
         OpenedSpanEntity::class,
         SegmentBounds::class
     ],
-
-    version = 5,
+    version = 6,
     exportSchema = true
 )
-abstract class UdukaartDatabase :
-    RoomDatabase() {
+abstract class UdukaartDatabase : RoomDatabase() {
+
     abstract fun cityDao(): CityDao
+
     abstract fun streetDao(): StreetDao
+
     abstract fun wayDao(): WayDao
+
     abstract fun segmentDao(): SegmentDao
-    abstract fun pointDao(): PointDao
+
+    abstract fun encryptedPointDao(): EncryptedPointDao
+
+    fun pointDao(): PointDao =
+        PointDao(encryptedPointDao())
+
+    abstract fun historyArchiveDao(): HistoryArchiveDao
+
     abstract fun openedSpanDao(): OpenedSpanDao
+
     abstract fun brokenStatsDao(): BrokenStatsDao
+
     abstract fun storageDao(): StorageDao
+
     abstract fun spatialDao(): SpatialDao
+
     companion object {
+
         const val NAME = "udukaart.db"
     }
 }

@@ -1,17 +1,9 @@
 package ee.ut.udukaart
-import androidx.room.*
 
-@Entity(
-    tableName = "points",
-    indices = [
-        Index("timeMillis"),
-        Index(
-            value = ["timeMillis", "bearing"]
-        )
-    ]
-)
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
 data class PointEntity(
-    @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
     val latitude: Double,
     val longitude: Double,
@@ -21,67 +13,82 @@ data class PointEntity(
     val bearing: Float? = null
 )
 
-@Dao
-interface PointDao {
+class PointDao(
+    private val encrypted: EncryptedPointDao
+) {
 
-    @Query(
-        "SELECT * FROM points ORDER BY timeMillis DESC LIMIT 1"
-    )
-    fun latest(): kotlinx.coroutines.flow.Flow<PointEntity?>
+    fun latest(): Flow<PointEntity?> =
+        encrypted.latest().map {
+            it?.toPlainPoint()
+        }
 
-    @Query(
-        """SELECT * FROM points
-       WHERE timeMillis >= :since
-       ORDER BY timeMillis"""
-    )
     fun today(
         since: Long
-    ): kotlinx.coroutines.flow.Flow<List<PointEntity>>
+    ): Flow<List<PointEntity>> =
+        encrypted.today(since).map { rows ->
+            rows.map {
+                it.toPlainPoint()
+            }
+        }
 
-    @Insert
     suspend fun insert(
         point: PointEntity
-    ): Long
+    ): Long =
+        encrypted.insert(
+            point.toEncryptedPoint()
+        )
 
-    @Insert
     suspend fun insertAll(
         points: List<PointEntity>
-    )
-    @Query(
-        "SELECT * FROM points ORDER BY timeMillis"
-    )
-    suspend fun all(): List<PointEntity>
+    ) =
+        encrypted.insertAll(
+            points.map {
+                it.toEncryptedPoint()
+            }
+        )
 
-    @Query("SELECT COUNT(*) FROM points")
-    suspend fun count(): Int
+    suspend fun all(): List<PointEntity> =
+        encrypted.all().map {
+            it.toPlainPoint()
+        }
 
-    @Query("SELECT COUNT(*) FROM points")
-    fun observeCount(): kotlinx.coroutines.flow.Flow<Int>
-    @Query(
-        "SELECT COUNT(*) FROM points WHERE timeMillis < :threshold"
-    )
+    suspend fun count(): Int =
+        encrypted.count()
+
+    fun observeCount(): Flow<Int> =
+        encrypted.observeCount()
+
     suspend fun countOlderThan(
         threshold: Long
-    ): Int
+    ): Int =
+        encrypted.countOlderThan(threshold)
 
-    @Query(
-        "DELETE FROM points WHERE timeMillis < :threshold"
-    )
     suspend fun deleteOlderThan(
         threshold: Long
-    ): Int
+    ): Int =
+        encrypted.deleteOlderThan(threshold)
 
-    @Query("DELETE FROM points")
-    suspend fun deleteAll()
+    suspend fun deleteAll() =
+        encrypted.deleteAll()
 
-    @Query(
-        """SELECT * FROM points
-           WHERE timeMillis BETWEEN :from AND :to
-             AND bearing IS NOT NULL
-           ORDER BY timeMillis"""
-    )
     suspend fun withBearing(
         from: Long,
         to: Long
-    ): List<PointEntity>
+    ): List<PointEntity> =
+        encrypted.withBearing(from, to).map {
+            it.toPlainPoint()
+        }
+
+    suspend fun inBox(
+        south: Double,
+        north: Double,
+        west: Double,
+        east: Double
+    ): List<PointEntity> =
+        EncryptedPointRepository(encrypted).inBox(
+            south,
+            north,
+            west,
+            east
+        )
 }

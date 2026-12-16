@@ -52,6 +52,9 @@ data class PhotoRoute(val photoId: Long)
 data object SettingsRoute
 
 @Serializable
+data object PrivacyDestination
+
+@Serializable
 data object TrackingDiagnosticsDestination
 @Serializable
 data object StorageDestination
@@ -391,6 +394,15 @@ fun UdukaartApp(receivedText: String? = null) {
                 Column(
                     Modifier.fillMaxSize()
                 ) {
+                    Button(
+                        onClick = {
+                            navController.navigate(
+                                PrivacyDestination
+                            )
+                        }
+                    ) {
+                        Text("Privaatsus ja varundus")
+                    }
 
                     Button(
                         onClick = {
@@ -433,6 +445,15 @@ fun UdukaartApp(receivedText: String? = null) {
                         modifier = Modifier.weight(1f)
                     )
                 }
+            }
+            composable<PrivacyDestination> {
+
+                PrivacyScreen(
+                    onBack = {
+
+                        navController.popBackStack()
+                    }
+                )
             }
             composable<TrackingDiagnosticsDestination> {
 

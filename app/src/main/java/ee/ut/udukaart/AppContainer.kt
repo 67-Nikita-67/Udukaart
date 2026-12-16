@@ -4,14 +4,19 @@ import android.app.Application
 import android.content.Context
 import android.util.Log
 import androidx.room.Room
+import androidx.room.RoomDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import okhttp3.OkHttpClient
 import kotlinx.coroutines.flow.combine
+import okhttp3.OkHttpClient
 
-class AppContainer(context: Context) {
+class AppContainer(
+    context: Context,
+    private val pointCipher: SecretCipher =
+        AesSecretCipher(pointsKey())
+) {
 
     private val scope =
         CoroutineScope(
@@ -28,8 +33,16 @@ class AppContainer(context: Context) {
                 MIGRATION_1_2,
                 MIGRATION_2_3,
                 MIGRATION_3_4,
-                MIGRATION_4_5
+                MIGRATION_4_5,
+                migration5To6(pointCipher)
             )
+            .addTypeConverter(
+                SecretConverters(pointCipher)
+            )
+            .setJournalMode(
+                RoomDatabase.JournalMode.TRUNCATE
+            )
+            .addCallback(C12_DATABASE_CALLBACK)
             .build()
 
     val streetRepository: StreetRepository =
@@ -119,7 +132,7 @@ class AppContainer(context: Context) {
     }
 }
 
-class UdukaartApplication : Application() {
+open class UdukaartApplication : Application() {
 
     lateinit var container: AppContainer
         private set
@@ -129,12 +142,17 @@ class UdukaartApplication : Application() {
             SupervisorJob() + Dispatchers.IO
         )
 
+    protected open fun createContainer(): AppContainer {
+        return AppContainer(this)
+    }
+
     override fun onCreate() {
+
         super.onCreate()
 
         Log.i("Startup", "Application.onCreate")
 
-        container = AppContainer(this)
+        container = createContainer()
 
         scope.launch {
             seedIfEmpty(container.database)

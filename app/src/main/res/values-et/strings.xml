@@ -114,4 +114,7 @@
     <string name="gate_why_where">Miks on asukohaluba vajalik?</string>
     <string name="gate_allow_precise">Luba täpne asukoht</string>
     <string name="gate_open_settings">Ava seaded</string>
+    <string name="shortcut_album">Album</string>
+    <string name="shortcut_map">Kaart</string>
+    <string name="shortcut_district">Linnaosa: %1$s</string>
 </resources>

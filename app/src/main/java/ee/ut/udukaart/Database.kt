@@ -411,9 +411,10 @@ interface OpenedSpanDao {
         EncryptedPointEntity::class,
         HistoryArchiveEntity::class,
         OpenedSpanEntity::class,
-        SegmentBounds::class
+        SegmentBounds::class,
+        PhotoEntity::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = true
 )
 abstract class UdukaartDatabase : RoomDatabase() {
@@ -440,6 +441,8 @@ abstract class UdukaartDatabase : RoomDatabase() {
     abstract fun storageDao(): StorageDao
 
     abstract fun spatialDao(): SpatialDao
+
+    abstract fun photoDao(): PhotoDao
 
     companion object {
 

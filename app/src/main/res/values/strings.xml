@@ -115,5 +115,8 @@
     <string name="gate_why_where">Why is location permission needed?</string>
     <string name="gate_allow_precise">Allow precise location</string>
     <string name="gate_open_settings">Open settings</string>
+    <string name="shortcut_album">Album</string>
+    <string name="shortcut_map">Map</string>
+    <string name="shortcut_district">District: %1$s</string>
 
 </resources>

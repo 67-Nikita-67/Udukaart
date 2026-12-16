@@ -34,7 +34,8 @@ class AppContainer(
                 MIGRATION_2_3,
                 MIGRATION_3_4,
                 MIGRATION_4_5,
-                migration5To6(pointCipher)
+                migration5To6(pointCipher),
+                MIGRATION_6_7
             )
             .addTypeConverter(
                 SecretConverters(pointCipher)

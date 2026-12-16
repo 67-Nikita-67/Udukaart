@@ -17,20 +17,51 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import android.widget.Toast
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 private const val TAG = "Udukaart"
 
 class MainActivity : ComponentActivity() {
 
     private var receivedText by mutableStateOf<String?>(null)
+
+    private var receivedLink by mutableStateOf<String?>(null)
+
+    private var linkSequence by mutableIntStateOf(0)
+
     private var permissionRefresh by mutableIntStateOf(0)
+
+    private fun handleIncomingIntent(incoming: Intent?) {
+
+        receivedText = readSharedText(incoming)
+
+        receivedLink =
+            if (incoming?.action == Intent.ACTION_VIEW) {
+                incoming.dataString
+            } else {
+                null
+            }
+
+        linkSequence++
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
-        receivedText = readSharedText(intent)
-
         installSplashScreen()
+
         super.onCreate(savedInstanceState)
+        updatePhotoShortcuts(
+            context = this,
+            city = "Tallinn",
+            district = "Kesklinn"
+        )
+        if (savedInstanceState == null) {
+            handleIncomingPhotos(intent)
+        }
+
+        handleIncomingIntent(intent)
 
         Log.d(
             "MainActivity",
@@ -65,6 +96,7 @@ class MainActivity : ComponentActivity() {
                                 } else {
 
                                     stopActivityUpdates(context)
+
                                     stopTracking(context)
                                 }
                             }
@@ -72,8 +104,11 @@ class MainActivity : ComponentActivity() {
                             Box(
                                 modifier = Modifier.weight(1f)
                             ) {
+
                                 UdukaartApp(
-                                    receivedText = receivedText
+                                    receivedText = receivedText,
+                                    receivedLink = receivedLink,
+                                    linkSequence = linkSequence
                                 )
                             }
                         }
@@ -84,7 +119,9 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onResume() {
+
         super.onResume()
+
         permissionRefresh++
     }
 
@@ -96,22 +133,109 @@ class MainActivity : ComponentActivity() {
 
         receivedText = readSharedText(intent)
 
+        receivedLink =
+            if (intent.action == Intent.ACTION_VIEW) {
+                intent.dataString
+            } else {
+                null
+            }
+
+        linkSequence++
+
+        handleIncomingPhotos(intent)
+
         Log.d("MainActivity", "onNewIntent")
     }
+    private fun handleIncomingPhotos(
+        incoming: Intent?
+    ) {
 
+        if (
+            incoming?.action != Intent.ACTION_SEND &&
+            incoming?.action != Intent.ACTION_SEND_MULTIPLE
+        ) {
+            return
+        }
+
+        if (
+            incoming.type?.startsWith("image/")
+            != true
+        ) {
+            return
+        }
+
+        when (
+            val result =
+                readSharedImages(incoming)
+        ) {
+
+            is ShareImagesResult.Rejected -> {
+
+                Toast.makeText(
+                    this,
+                    shareErrorMessage(result.error),
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+
+            is ShareImagesResult.Accepted -> {
+
+                lifecycleScope.launch {
+
+                    val summary =
+                        importSharedPhotos(
+                            this@MainActivity,
+                            result.addresses
+                        )
+
+                    Toast.makeText(
+                        this@MainActivity,
+
+                        "Lisatud: ${summary.imported}, " +
+                                "vead: ${summary.failed}",
+
+                        Toast.LENGTH_LONG
+                    ).show()
+
+                    if (summary.imported > 0) {
+
+                        receivedLink =
+                            albumLink()
+
+                        linkSequence++
+                    }
+                }
+            }
+        }
+    }
     override fun onStart() {
+
         super.onStart()
-        Log.d(TAG, "onStart: ekraan muutub nähtavaks")
+
+        Log.d(
+            TAG,
+            "onStart: ekraan muutub nähtavaks"
+        )
     }
 
     override fun onStop() {
+
         super.onStop()
-        Log.d(TAG, "onStop: ekraan läks tausta")
+
+        Log.d(
+            TAG,
+            "onStop: ekraan läks tausta"
+        )
     }
 
     override fun onDestroy() {
+
         super.onDestroy()
-        Log.d(TAG, "onDestroy: tegevus hävitatakse")
+
+        Log.d(
+            TAG,
+            "onDestroy: tegevus hävitatakse"
+        )
     }
 }
 
@@ -161,6 +285,7 @@ fun MapRoute(
             is MapScreenState.Ready -> {
 
                 val noticeText = current.message?.let {
+
                     stringResource(
                         it.text,
                         *it.args.toTypedArray()

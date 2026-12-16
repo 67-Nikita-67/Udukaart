@@ -456,7 +456,6 @@ fun PrivacyScreen(
                                 withContext(
                                     Dispatchers.IO
                                 ) {
-
                                     database.withTransaction {
 
                                         database.pointDao()
@@ -466,6 +465,9 @@ fun PrivacyScreen(
                                             .deleteAll()
 
                                         database.historyArchiveDao()
+                                            .deleteAll()
+
+                                        database.visitDao()
                                             .deleteAll()
                                     }
                                 }

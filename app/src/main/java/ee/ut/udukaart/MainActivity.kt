@@ -52,6 +52,8 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
 
         super.onCreate(savedInstanceState)
+        scheduleRetention(this)
+        scheduleRetentionCatchup(this)
         updatePhotoShortcuts(
             context = this,
             city = "Tallinn",
@@ -212,6 +214,8 @@ class MainActivity : ComponentActivity() {
 
         super.onStart()
 
+        C14Foreground.visible = true
+
         Log.d(
             TAG,
             "onStart: ekraan muutub nähtavaks"
@@ -219,6 +223,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+
+        C14Foreground.visible = false
 
         super.onStop()
 

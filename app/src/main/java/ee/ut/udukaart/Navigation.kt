@@ -60,6 +60,8 @@ data class LinkedPlaceRoute(
 
 @Serializable
 data object PrivacyDestination
+@Serializable
+data object WorkChainDestination
 
 @Serializable
 data object TrackingDiagnosticsDestination
@@ -737,7 +739,17 @@ fun UdukaartApp(
 
                         Text("Tracking diagnostics")
                     }
+                    DiscoveryTileSettings()
 
+                    Button(
+                        onClick = {
+                            navController.navigate(
+                                WorkChainDestination
+                            )
+                        }
+                    ) {
+                        Text("Taustatööde ahel")
+                    }
                     DiscoverySetupRoute(
 
                         catalogue = CITY_CATALOG.map {
@@ -748,7 +760,15 @@ fun UdukaartApp(
                     )
                 }
             }
+            composable<WorkChainDestination> {
 
+                WorkChainScreen(
+                    onBack = {
+
+                        navController.popBackStack()
+                    }
+                )
+            }
             composable<PrivacyDestination> {
 
                 PrivacyScreen(

@@ -329,7 +329,9 @@ fun PrivacyScreen(
 
             CircularProgressIndicator()
         }
+        HorizontalDivider()
 
+        RetentionSettings()
         if (message.isNotBlank()) {
 
             Card(

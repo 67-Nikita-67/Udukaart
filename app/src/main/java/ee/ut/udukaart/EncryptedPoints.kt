@@ -136,6 +136,11 @@ interface EncryptedPointDao {
         threshold: Long
     ): Int
 
+    @Query("DELETE FROM encrypted_points WHERE id IN (:ids)")
+    suspend fun deleteByIds(
+        ids: List<Long>
+    ): Int
+
     @Query("DELETE FROM encrypted_points")
     suspend fun deleteAll()
 }

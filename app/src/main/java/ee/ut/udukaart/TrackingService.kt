@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
+import java.util.Calendar
 
 // Loeng 10 · Esiplaani teenus: salvestus jätkub ka siis, kui ekraan on taustal
 //
@@ -65,6 +66,7 @@ class TrackingService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        C14WalkingState.started()
         container = (application as UdukaartApplication).container
     }
 
@@ -161,6 +163,59 @@ class TrackingService : Service() {
 
                         container.spanRecorder.record(point)
 
+                        val outcome =
+                            container.spanRecorder.lastVisitOutcome
+
+                        val hour =
+                            Calendar.getInstance()
+                                .get(Calendar.HOUR_OF_DAY)
+
+                        val notificationsAllowed =
+                            androidx.core.app.NotificationManagerCompat
+                                .from(this@TrackingService)
+                                .areNotificationsEnabled()
+
+                        if (
+                            shouldNotifyVisit(
+                                appInForeground =
+                                    C14Foreground.visible,
+                                hourOfDay = hour,
+                                notificationsEnabled =
+                                    notificationsAllowed
+                            )
+                        ) {
+
+                            val alerts =
+                                VisitAlerts(this@TrackingService)
+
+                            for (
+                            notice in visitNotices(
+                                outcome.step,
+                                outcome.endedMeters
+                            )
+                            ) {
+
+                                when (notice) {
+
+                                    VisitNotice.Start -> {
+
+                                        alerts.showStart()
+                                    }
+
+                                    is VisitNotice.Report -> {
+
+                                        outcome.endedVisitId?.let { id ->
+
+                                            alerts.showReport(
+                                                id,
+                                                notice.meters
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
                         last = point
 
                         acceptedSteps =
@@ -196,8 +251,12 @@ class TrackingService : Service() {
     }
 
     override fun onDestroy() {
+        C14WalkingState.stopped()
         // Tühistamine sulgeb asukohavoo: `awaitClose` eemaldab kuulaja
         scope.cancel()
+        scheduleVisitCheck(
+            applicationContext
+        )
         super.onDestroy()
     }
 

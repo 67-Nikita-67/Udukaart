@@ -27,86 +27,114 @@ class SpanRecorder(
 
     private var previous: Placement? = null
 
+    var lastVisitOutcome =
+        C14VisitOutcome(
+            VisitStep.NONE
+        )
+        private set
+
     fun walkStarted() {
         previous = null
     }
 
     suspend fun record(
         point: TrackPoint
-    ): List<SpanWrite> = mutex.withLock {
+    ): List<SpanWrite> =
+        mutex.withLock {
 
-        val p = Point(
-            point.latitude,
-            point.longitude
-        )
-
-        val candidates = fog.near(p)
-
-        val placement = place(
-            point,
-            candidates
-        )
-
-        val writes = database.withTransaction {
-
-            database.pointDao().insert(
-                point.toPointEntity()
+            val p = Point(
+                point.latitude,
+                point.longitude
             )
 
-            if (placement == null) {
+            val candidates =
+                fog.near(p)
 
-                return@withTransaction emptyList<SpanWrite>()
-            }
+            val placement =
+                place(point, candidates)
 
-            val pieces = piecesFor(
-                previous,
-                placement,
-                candidates.associateBy { it.id }
-            )
+            val transactionResult =
+                database.withTransaction {
 
-            val result =
-                mutableListOf<SpanWrite>()
-
-            val dao = database.openedSpanDao()
-
-            for (piece in pieces) {
-
-                val opened = dao.forSegment(
-                    piece.segmentId
-                )
-
-                val missing = subtractOpened(
-                    piece,
-                    opened
-                )
-
-                for (part in missing) {
-
-                    dao.insert(
-                        OpenedSpanEntity(
-                            segmentId = part.segmentId,
-                            fromM = part.fromM,
-                            toM = part.toM,
-                            openedAtMillis = point.timeMillis
-                        )
+                    database.pointDao().insert(
+                        point.toPointEntity()
                     )
 
-                    result.add(
-                        SpanWrite.Insert(
-                            part.segmentId,
-                            part.fromM,
-                            part.toM,
-                            point.timeMillis
+                    val result =
+                        mutableListOf<SpanWrite>()
+
+                    if (placement != null) {
+
+                        val pieces =
+                            piecesFor(
+                                previous,
+                                placement,
+                                candidates.associateBy {
+                                    it.id
+                                }
+                            )
+
+                        val dao =
+                            database.openedSpanDao()
+
+                        for (piece in pieces) {
+
+                            val opened =
+                                dao.forSegment(
+                                    piece.segmentId
+                                )
+
+                            val missing =
+                                subtractOpened(
+                                    piece,
+                                    opened
+                                )
+
+                            for (part in missing) {
+
+                                dao.insert(
+                                    OpenedSpanEntity(
+                                        segmentId =
+                                            part.segmentId,
+
+                                        fromM =
+                                            part.fromM,
+
+                                        toM =
+                                            part.toM,
+
+                                        openedAtMillis =
+                                            point.timeMillis
+                                    )
+                                )
+
+                                result.add(
+                                    SpanWrite.Insert(
+                                        part.segmentId,
+                                        part.fromM,
+                                        part.toM,
+                                        point.timeMillis
+                                    )
+                                )
+                            }
+                        }
+                    }
+
+                    val visit =
+                        updateVisit(
+                            database,
+                            point.timeMillis,
+                            result.isNotEmpty()
                         )
-                    )
+
+                    result.toList() to visit
                 }
-            }
 
-            result
+            previous = placement
+
+            lastVisitOutcome =
+                transactionResult.second
+
+            transactionResult.first
         }
-
-        previous = placement
-
-        writes
-    }
 }

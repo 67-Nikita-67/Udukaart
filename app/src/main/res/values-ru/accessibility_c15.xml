@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="c15_back">Назад</string>
+
+    <string name="c15_open_album">Открыть альбом</string>
+
+    <string name="c15_coverage">Открыто: %1$s</string>
+
+    <plurals name="c15_photo_count">
+        <item quantity="one">%d фотография</item>
+        <item quantity="few">%d фотографии</item>
+        <item quantity="many">%d фотографий</item>
+        <item quantity="other">%d фотографии</item>
+    </plurals>
+
+    <plurals name="c15_gps_count">
+        <item quantity="one">%d GPS-точка</item>
+        <item quantity="few">%d GPS-точки</item>
+        <item quantity="many">%d GPS-точек</item>
+        <item quantity="other">%d GPS-точки</item>
+    </plurals>
+
+</resources>

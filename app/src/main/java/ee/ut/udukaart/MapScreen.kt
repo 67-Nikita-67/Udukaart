@@ -53,12 +53,10 @@ fun MapScreen(
             selectedId = state.selectedPhotoId
         )
 
-        FilledTonalButton(
+        AccessibleAlbumButton(
             onClick = onOpenAlbum,
             modifier = Modifier.padding(16.dp)
-        ) {
-            Text("Ava album")
-        }
+        )
     }
 }
 

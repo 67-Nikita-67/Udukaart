@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Udukaart"
 include(":app")
+include(":benchmark")

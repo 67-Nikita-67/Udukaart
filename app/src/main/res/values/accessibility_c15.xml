@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="c15_back">Back</string>
+
+    <string name="c15_open_album">Open album</string>
+
+    <string name="c15_coverage">Discovered: %1$s</string>
+
+    <plurals name="c15_photo_count">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+
+    <plurals name="c15_gps_count">
+        <item quantity="one">%d GPS point</item>
+        <item quantity="other">%d GPS points</item>
+    </plurals>
+
+</resources>

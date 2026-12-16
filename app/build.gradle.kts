@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.baselineprofile)
 }
 val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
@@ -94,6 +95,12 @@ ksp {
 }
 
 dependencies {
+    implementation(libs.androidx.profileinstaller)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    "baselineProfile"(project(":benchmark"))
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+    debugImplementation("com.squareup.leakcanary:leakcanary-android:2.14")
     implementation("androidx.work:work-runtime-ktx:2.10.1")
     testImplementation("androidx.work:work-testing:2.10.1")
     implementation(libs.androidx.core.ktx)

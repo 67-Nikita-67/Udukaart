@@ -314,11 +314,9 @@ fun MapRoute(
                     Modifier.fillMaxSize()
                 ) {
 
-                    Text(
-                        text = "GPS points: ${current.pointCount}",
-                        modifier = Modifier.padding(8.dp),
-                        style =
-                            MaterialTheme.typography.bodyMedium
+                    AccessibleGpsCount(
+                        count = current.pointCount,
+                        modifier = Modifier.padding(8.dp)
                     )
 
                     MapScreen(
@@ -343,8 +341,8 @@ fun MapRoute(
                         },
 
                         text = {
-                            Text(
-                                "Fotosid: ${current.map.photos.size}"
+                            AccessiblePhotoCount(
+                                count = current.map.photos.size
                             )
                         },
 

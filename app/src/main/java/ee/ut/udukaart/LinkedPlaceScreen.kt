@@ -47,11 +47,9 @@ fun LinkedPlaceScreen(
             Arrangement.spacedBy(12.dp)
     ) {
 
-        OutlinedButton(
+        AccessibleBackButton(
             onClick = onBack
-        ) {
-            Text("Tagasi")
-        }
+        )
 
         Text(
             text = "Jagatud koht",

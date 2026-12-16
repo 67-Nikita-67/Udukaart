@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="c15_back">Tagasi</string>
+
+    <string name="c15_open_album">Ava album</string>
+
+    <string name="c15_coverage">Avastatud: %1$s</string>
+
+    <plurals name="c15_photo_count">
+        <item quantity="one">%d foto</item>
+        <item quantity="other">%d fotot</item>
+    </plurals>
+
+    <plurals name="c15_gps_count">
+        <item quantity="one">%d GPS-punkt</item>
+        <item quantity="other">%d GPS-punkti</item>
+    </plurals>
+
+</resources>

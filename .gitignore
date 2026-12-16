@@ -12,3 +12,7 @@ keystore.properties
 secrets.properties
 .env
 .env.*
+*.p12
+*.pfx
+signing.properties
+release-local/
